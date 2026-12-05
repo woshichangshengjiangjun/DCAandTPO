@@ -1,0 +1,623 @@
+<!DOCTYPE html><html lang="zh"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="refresh" content="60">
+<title>🐉 聚合看板</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+body{background:#0d1117;color:#e6edf3;font-family:'Segoe UI','Microsoft YaHei',sans-serif;font-size:14px;padding:12px}
+h1{font-size:20px}.live{color:#3fb950;font-size:12px;animation:fl 2s infinite}
+@keyframes fl{50%{opacity:.35}}
+.top{display:flex;justify-content:space-between;align-items:baseline;flex-wrap:wrap;gap:8px}
+.tbar{background:#161b22;border:1px solid #30363d;border-radius:8px;padding:7px 12px;font-size:12.5px;color:#c9d1d9;margin:10px 0}
+.card{background:#161b22;border:1px solid #30363d;border-radius:12px;padding:13px;margin-bottom:12px}
+.real{border:2px solid #3fb95044;background:linear-gradient(160deg,#0e2316,#161b22 55%);box-shadow:0 0 28px #3fb95012}
+.eq{font-size:40px;font-weight:800;color:#3fb950;text-shadow:0 0 20px #3fb95033;line-height:1.1}
+.stat{display:grid;grid-template-columns:repeat(auto-fit,minmax(104px,1fr));gap:6px;margin-top:9px;font-size:13px}
+.stat div{background:#10151c;border-radius:6px;padding:5px 8px}
+.stat b{font-size:15px}
+.bar{height:10px;background:#21262d;border-radius:6px;overflow:hidden;margin:9px 0 4px}
+.bar i{display:block;height:100%;border-radius:6px}
+.grn{background:#3fb950}.yel{background:#d29922}.red{background:#f85149}
+.cols{display:grid;grid-template-columns:1fr;gap:12px}
+@media(min-width:920px){.cols{grid-template-columns:1fr 1fr}}
+h3{font-size:14px;color:#58a6ff;margin-bottom:8px;letter-spacing:.4px}
+h3 .dim{font-size:11.5px}
+table{width:100%;border-collapse:collapse;font-size:13px}
+td,th{padding:4px 6px;text-align:left;border-bottom:1px solid #21262d}
+th{color:#8b949e;font-weight:400;font-size:11.5px}
+.g{color:#3fb950}.r{color:#f85149}.y{color:#d29922}.dim{color:#8b949e}
+.scroll{max-height:340px;overflow-y:auto}
+.stream div{padding:4px 2px;border-bottom:1px solid #1c2129;font-size:12.5px;line-height:1.5}
+.stream .t{color:#8b949e;font-size:11px;margin-right:6px}
+.def{display:flex;gap:6px;flex-wrap:wrap}
+.def span{background:#10151c;border:1px solid #30363d;border-radius:6px;padding:3px 8px;font-size:12px}
+.foot{color:#8b949e;font-size:11px;text-align:center;margin:12px 0 4px}
+</style></head><body>
+<div class="top"><h1>🐉 聚合看板 <span class="live">●LIVE</span></h1><span class="dim" style="font-size:12px">更新 3:55:34</span></div>
+<div class="tbar" id="tbar">时间加载中…</div>
+<script>
+function tickClock(){
+  const now=new Date();
+  const bj=now.toLocaleString('zh-CN',{timeZone:'Asia/Shanghai',hour12:false});
+  const ny=now.toLocaleString('en-US',{timeZone:'America/New_York',hour12:false});
+  const et=new Date(now.toLocaleString('en-US',{timeZone:'America/New_York'}));
+  const d=et.getDay(), mins=et.getHours()*60+et.getMinutes();
+  const OPEN=570, CLOSE=960; // 9:30 / 16:00 ET
+  let mk, cdMs=0;
+  const nxt=new Date(et);
+  if(d===6){ mk='🔴 休市(周六)'; nxt.setDate(nxt.getDate()+2); nxt.setHours(9,30,0,0); }
+  else if(d===0){ mk='🔴 休市(周日)'; nxt.setDate(nxt.getDate()+1); nxt.setHours(9,30,0,0); }
+  else if(mins<OPEN){ mk='🟡 盘前'; nxt.setHours(9,30,0,0); }
+  else if(mins<CLOSE){ mk='🟢 美股开市中'; const c=new Date(et); c.setHours(16,0,0,0); cdMs=c-et; }
+  else { mk='🟡 盘后'; nxt.setDate(nxt.getDate()+(d===5?3:1)); nxt.setHours(9,30,0,0); }
+  if(!cdMs) cdMs=nxt-et;
+  const dd=Math.floor(cdMs/86400000), hh=Math.floor((cdMs%86400000)/3600000), mm=Math.floor((cdMs%3600000)/60000), ss=Math.floor((cdMs%60000)/1000);
+  const cdTag = mk.includes('开市') ? '距收盘' : '距下次开盘';
+  const pad=function(v){ return (v<10?'0':'')+v; };
+  const cdTxt = dd>0 ? (dd+'天'+hh+':'+pad(mm)+':'+pad(ss)) : (hh+':'+pad(mm)+':'+pad(ss));
+  document.getElementById('tbar').innerHTML =
+    '🇨🇳 北京 <b>'+bj+'</b> ｜ 🇺🇸 纽约 '+ny+' ｜ <b>'+mk+'</b> '+cdTag+' '+cdTxt+' ｜ ₿ 加密 24h·无休';
+}
+tickClock(); setInterval(tickClock,1000);
+</script>
+
+<div class="cols">
+<div>
+
+
+  <div class="card">
+    <h3>👁 TOP跟单 <span class="dim">· 熬鹰 · 100U实盘</span></h3>
+    <div class="stat" style="margin-top:0">
+      <div>权益 <b>127.07U</b></div>
+      <div>浮动盈亏 <b class="g">—</b></div>
+      <div>今日 <b class="g">+5.32U</b></div>
+      <div>已实现 <b class="r">-80.21U</b></div>
+      <div>手续费 <b class="dim">13.41U</b></div>
+      <div>保证金占用 <b>0.00U</b>/127.07U</div>
+      <div>持仓数 <b>0</b></div>
+      <div>收益率 <b class="r">-56.83%</b> <span class="dim">/入金294U</span></div>
+    </div>
+    <div style="margin-top:8px"><table><tr><th>币</th><th>均价</th><th>现价</th><th>浮盈</th><th>幅度</th><th>持有</th><th>名义</th><th>保证金</th></tr><tr><td colspan="8" class="dim">当前无跟单持仓</td></tr></table></div>
+    <div class="dim" style="font-size:11.5px;margin-top:6px">最后同步 <b>12-06 03:51</b>（4分钟前）｜🟢 运行中 ｜ 他最后操作 2026-12-06 02:36</div>
+    <div style="margin-top:9px"><div class="dim" style="font-size:11.5px;margin-bottom:4px">⚡ 跟单操作流 <span style="font-size:10.5px">（他成交价/成交额 → 我方跟单）</span></div>
+    <div class="stream scroll" style="max-height:290px"><div><span class="t" style="font-size:11px">2026-12-06 02:36:17</span><b class="r">平多</b> <b>BTC</b><span class="dim"> @</span><b>43,464.35</b> <span class="dim">509.4万U</span> <span class="g">+52711U</span> <span class="dim" style="font-size:11px">→ 未跟</span></div><div><span class="t" style="font-size:11px">2026-12-05 22:16:23</span><b class="g">开多</b> <b>BTC</b><span class="dim"> @</span><b>43,056.71</b> <span class="dim">249.8万U</span> <span class="dim" style="font-size:11px">→ 未跟</span></div><div><span class="t" style="font-size:11px">2026-12-05 22:16:05</span><b class="g">开多</b> <b>BTC</b><span class="dim"> @</span><b>42,973.25</b> <span class="dim">254.3万U</span> <span class="dim" style="font-size:11px">→ 未跟</span></div><div><span class="t" style="font-size:11px">2026-12-05 22:15:11</span><b class="r">平空</b> <b>ANT</b><span class="dim"> @</span><b>128.68</b> <span class="dim">28.8万U</span> <span class="r">-5179U</span> <span class="dim" style="font-size:11px">→ 未跟</span></div><div><span class="t" style="font-size:11px">2026-12-05 22:15:06</span><b class="r">平空</b> <b>ANT</b><span class="dim"> @</span><b>128.13</b> <span class="dim">28.7万U</span> <span class="r">-40312U</span> <span class="dim" style="font-size:11px">→ 未跟</span></div><div><span class="t" style="font-size:11px">2026-12-05 08:57:10</span><b class="r">平多</b> <b>BTC</b><span class="dim"> @</span><b>44,242.34</b> <span class="dim">73.4万U</span> <span class="r">-16057U</span> <span class="dim" style="font-size:11px">→ 未跟</span></div><div><span class="t" style="font-size:11px">2026-12-05 08:17:25</span><b class="g">开多</b> <b>BTC</b><span class="dim"> @</span><b>45,210.18</b> <span class="dim">75.0万U</span> <span class="dim" style="font-size:11px">→ 未跟</span></div><div><span class="t" style="font-size:11px">2026-12-05 04:59:07</span><b class="r">平空</b> <b>ANT</b><span class="dim"> @</span><b>125.93</b> <span class="dim">56.5万U</span> <span class="r">-70778U</span> <span class="dim" style="font-size:11px">→ 未跟</span></div><div><span class="t" style="font-size:11px">2026-12-03 14:27:58</span><b class="g">开空</b> <b>ANT</b><span class="dim"> @</span><b>114.90</b> <span class="dim">10.0万U</span> <span class="dim" style="font-size:11px">→ 未跟</span></div><div><span class="t" style="font-size:11px">2026-12-02 22:32:21</span><b class="g">开空</b> <b>ANT</b><span class="dim"> @</span><b>109.57</b> <span class="dim">24.3万U</span> <span class="dim" style="font-size:11px">→ 未跟</span></div><div><span class="t" style="font-size:11px">2026-12-02 22:32:11</span><b class="g">开空</b> <b>ANT</b><span class="dim"> @</span><b>109.54</b> <span class="dim">24.6万U</span> <span class="dim" style="font-size:11px">→ 未跟</span></div><div><span class="t" style="font-size:11px">2026-12-02 01:34:36</span><b class="g">开空</b> <b>ANT</b><span class="dim"> @</span><b>111.05</b> <span class="dim">5.0万U</span> <span class="dim" style="font-size:11px">→ 未跟</span></div></div></div>
+  </div>
+
+
+  <div class="card">
+    <h3>🧧 马云波 跟单 <span class="dim">· 🔴 实盘 · 共用账户 · 单波20% · 加仓按比例 · 单币≤75% · 灾难止损9.0% · 时间止损关</span></h3>
+    <div class="stat" style="margin-top:0">
+      <div>共用权益 <b>178.78U</b></div>
+      <div>收益率 <b class="r">-19.83%</b></div>
+      <div>净收益(含返佣) <b class="r">-6.576U</b></div>
+      <div>我的持仓 <b>0</b></div>
+      <div>单波 <b>20%</b></div>
+      <div>单币上限 <b>75%</b></div>
+      <div>灾难止损 <b class="r">-9.0%</b></div>
+      <div>时间止损 <b class="dim">关</b></div>
+      <div>日熔断 <b class="r">-20% (45U)</b></div>
+      <div>已止损 <b class="r">1 次</b></div>
+    </div>
+    <div style="margin-top:8px"><table><tr><th>我仓</th><th>方向</th><th>均价</th><th>现价</th><th>浮动</th><th>名义</th><th>倍数</th><th>持仓</th></tr><tr><td colspan="8" class="dim">空仓（已锚定，只跟此后新开仓）</td></tr></table></div>
+    <div class="dim" style="font-size:11.5px;margin-top:6px">他：大资金短中线 · 21笔/21天 · 持仓中位 <b>10.5h</b> · 20x为主 · 标的 BTC/ETH/ZEC + TradFi(SNDK/SKHYNIX/MU/XAU/SPCX) · 保证金149万U/AUM219万U（跟单资金32%）｜最后同步 12-06 03:54 ｜他最后操作距今 <b>2.2 天</b></div>
+    <div class="dim" style="font-size:11.5px;margin-top:4px">✅ 关键实测：他不扛单 —— MAE 中位 <b>-0.77%</b>、最深 <b>-3.41%</b>（对照某方向性波段达人 -24.09%）→ 我们的止损不会误伤他；用 Gate 真实K线逐笔复现 21 笔：**延迟1格后每笔仍有 +1.704%**，20%名义下 21 天约 +34U（账户 +7.2%）</div>
+    <div class="dim" style="font-size:11.5px;margin-top:4px">⚠️ 页面胜率 87.5%（21/24）与我们拉到的 21/21 不符 → 约 3 笔小额亏损单不可见（盈亏合计只差 6838U≈手续费）；币安跟单人只拿到他收益的 13.6%（名额分散+晚进），我们按名义自建引擎复现能拿到 86%</div>
+    <div style="margin-top:9px"><div class="dim" style="font-size:11.5px;margin-bottom:4px">✅ 我们的跟单流水（引擎实际执行）</div>
+    <div class="stream scroll" style="max-height:170px"><div>ℹ️ 他平仓 SKHYNIX 100% —— 我无对应仓，跳过（他pnl -498075.57119224）</div><div>ℹ️ 他平仓 MU 100% —— 我无对应仓，跳过（他pnl -484613.47363769）</div><div>ℹ️ 他平仓 INTC 100% —— 我无对应仓，跳过（他pnl -126645.04473514）</div><div>🚨 熔断触发：当日 -108.01U ≤ -20% 本金 → 停止跟新开仓（等人工 reset）</div><div>💰 补记盈亏 INTC 毛-8.5150U 费-0.0380U → 净-8.5530U（-11.260% 止损）</div><div>🛑 灾难止损 INTC 浮亏 -10.09%（阈 -10%）@58.4300 → 盈亏待确认</div><div>🔵开仓 INTC 多 名义84.5U(保证金16.9U×5x) @67.3800 5x [REAL下单]</div><div>❌ 真实开仓失败 SNDK: 同币排斥：SNDK 已由【鎏渊】占用（账户实有 5 张）→ 本线跳过，避免两线互相平仓</div><div>ℹ️ 他平仓 SNDK 100% —— 我无对应仓，跳过（他pnl -224707.2504822）</div><div>❌ 真实开仓失败 SNDK: 同币排斥：SNDK 已由【鎏渊】占用（账户实有 5 张）→ 本线跳过，避免两线互相平仓</div></div></div>
+    <div style="margin-top:9px"><div class="dim" style="font-size:11.5px;margin-bottom:4px">📡 马云波最近操作（币安公开记录·他的真实成交）</div>
+    <div class="stream scroll" style="max-height:180px"><div><span class="t">12-04 00:02</span>平多 SKHYNIX 3074@878.6176 他pnl -498075.57U</div><div><span class="t">11-25 22:01</span>平多 MU 1788@573.3900 他pnl -484613.47U</div><div><span class="t">11-25 21:59</span>平多 INTC 10686@55.8380 他pnl -126645.04U</div><div><span class="t">10-31 00:24</span>平多 SNDK 4942@1169.2 他pnl -224707.25U</div><div><span class="t">10-30 22:42</span>开多 SNDK 4942@1214.0</div><div><span class="t">10-30 22:39</span>开多 INTC 10686@67.3800</div><div><span class="t">10-30 22:28</span>平多 SNDK 2052@1191.9 他pnl -115332.41U</div><div><span class="t">10-30 17:45</span>开多 SNDK 2052@1248.0</div><div><span class="t">10-27 21:31</span>平多 SNDK 2200@1275.2 他pnl 76926.42U</div><div><span class="t">10-27 02:45</span>平多 SKHYNIX 650@991.9424 他pnl 53323.58U</div></div></div>
+  </div>
+
+  <div class="card">
+    <h3>🏛 Bran Brandon 跟单 <span class="dim">· 🔴 实盘 · 共用账户 · 定比÷300 · 加仓按比例 · 单币≤90% · 灾难止损15.0% · 时间止损关</span></h3>
+    <div class="stat" style="margin-top:0">
+      <div>共用权益 <b>178.78U</b></div>
+      <div>收益率 <b class="r">-19.83%</b></div>
+      <div>净收益(含返佣) <b class="g">+4.245U</b></div>
+      <div>我的持仓 <b>0</b></div>
+      <div>仓位 <b>定比÷300</b></div>
+      <div>单币上限 <b>90%</b></div>
+      <div>灾难止损 <b class="r">-15.0%</b></div>
+      <div>时间止损 <b class="dim">关</b></div>
+      <div>日熔断 <b class="r">关</b></div>
+      <div>已止损 <b class="dim">0 次</b></div>
+    </div>
+    <div style="margin-top:8px"><table><tr><th>我仓</th><th>方向</th><th>均价</th><th>现价</th><th>浮动</th><th>名义</th><th>倍数</th><th>持仓</th></tr><tr><td colspan="8" class="dim">空仓（已锚定，只跟此后新开仓）</td></tr></table></div>
+    
+    
+    <div class="dim" style="font-size:11.5px;margin-top:6px">🎯 <b>他在持（按逐笔成交重建，2026-11-19 起）</b>：空仓 ｜他最后一笔成交 2026-12-03 17:04:37</div>
+    <div class="dim" style="font-size:11.5px;margin-top:6px">他：低频大仓位型 · 26笔/114天（0.23笔/天）· 持仓中位 <b>33.5h</b>（最长 33 天）· 10-20x · 标的 XAG/BTC/BZ/COIN/WLD/NVDA/META/QQQ/SQQQ/SOXL/XAU/ETH/DYDX/CRCL · 保证金9.9万U/AUM226万U｜最后同步 12-06 03:54 ｜他最后操作距今 <b>2.5 天</b></div>
+    <div class="dim" style="font-size:11.5px;margin-top:4px">✅ 关键实测：实算胜率 <b>88.5%</b>（23/26）· 名义ROI 中位 <b>+3.09%</b> / 均值 +4.74% · 亏损单均值仅 -1346U；<b>跟单人累计 152万U &gt; 他本人 126万U（跟到 121%）</b>，六家里唯一跟单人比本人赚得多的结构；按名义15%=64U复测 26 笔累计 <b>+77U ≈ 账户 +18.3%/114天</b></div>
+    <div class="dim" style="font-size:11.5px;margin-top:4px">⚠️ 但必须清楚：<b>MDD 20.27%</b>（30D 内出现过 -18.9%）；样本仅 26 笔；持仓最长 33 天、&gt;4h 占 81% → 资金长期占用；MAE 最深 -13.61%（DYDX 持 799h）→ 止损不能收紧，15% 是下限；Gate 缺 <b>TQQQ</b>（2/26 笔 = 8% 无法跟）；DYDX 24h 仅 48.6万U → 薄盘滑点</div>
+    <div style="margin-top:9px"><div class="dim" style="font-size:11.5px;margin-bottom:4px">✅ 我们的跟单流水（引擎实际执行）</div>
+    <div class="stream scroll" style="max-height:170px"><div>ℹ️ 他平仓 ETH 100% —— 我无对应仓，跳过（他pnl null）</div><div>ℹ️ 他平仓 BTC 100% —— 我无对应仓，跳过（他pnl null）</div><div>✂️ 单币名义上限：BTC 定比算出182.2U 超上限（已用0.0U / 上限158.5U=权益×0.9）→ 削到158.5U 跟</div><div>❌ 真实开仓失败 BTC: 同币排斥：BTC 已由【鎏渊】占用（账户实有 -17 张）→ 本线跳过，避免两线互相平仓</div><div>✂️ 单币名义上限：ETH 定比算出445.7U 超上限（已用0.0U / 上限158.1U=权益×0.9）→ 削到158.1U 跟</div><div>❌ 真实开仓失败 ETH: 同币排斥：ETH 已由【鎏渊】占用（账户实有 -1 张）→ 本线跳过，避免两线互相平仓</div><div>ℹ️ 他平仓 ANT 100% —— 我无对应仓，跳过（他pnl null）</div><div>💰 补记盈亏 SOXL 毛+5.5479U 费-0.0214U → 净+5.5265U（+22.873%）</div><div>🔴平仓 SOXL 100% [Bran][REAL] 盈亏待确认 @43.7900 (他@43.7900, 他pnl null)</div><div>🟣加仓 SOXL 多 名义7.7U(保证金2.6U×3x) @33.1000 3x [REAL下单] 〔按比例 他96.29→162.17000000000002张=1.68×首仓 目标18.3U〕</div></div></div>
+    <div style="margin-top:9px"><div class="dim" style="font-size:11.5px;margin-bottom:4px">📡 Bran Brandon最近操作（币安公开记录·他的真实成交）</div>
+    <div class="stream scroll" style="max-height:180px"><div><span class="t">12-03 17:04</span>平多 ETH 81.06@1563.7</div><div><span class="t">12-03 13:54</span>平多 BTC 0.9070@57023.6</div><div><span class="t">11-27 22:34</span>开多 BTC 0.9070@60800.0</div><div><span class="t">11-25 11:01</span>开多 ETH 81.06@1649.5</div><div><span class="t">11-24 01:26</span>平多 ANT 292@88.7684</div><div><span class="t">11-23 22:10</span>平多 SOXL 162@43.7900</div><div><span class="t">11-21 01:15</span>开多 SOXL 65.88@33.1000</div><div><span class="t">11-21 00:45</span>开多 SOXL 96.29@34.2200</div><div><span class="t">11-20 15:54</span>平多 SOXL 70.09@42.9400</div><div><span class="t">11-20 09:41</span>开多 SOXL 70.09@42.8000</div></div></div>
+  </div>
+
+
+  <div class="card">
+    <h3>🏛 宏观事件 <span class="dim">· 未来高影响</span></h3>
+    <div class="scroll"><table><tr><th>事件</th><th>级别</th><th>北京时间</th><th>倒计时</th></tr><tr><td class=""><b>FOMC 利率决议 + 点阵图(SEP)</b></td><td class="dim">★★★</td><td class="dim">12/10 03:00</td><td class="dim">3天23小时</td></tr><tr><td class=""><b>美国11月 CPI 通胀</b></td><td class="dim">★★★</td><td class="dim">12/10 21:30</td><td class="dim">4天17小时</td></tr></table></div>
+  </div>
+
+  <div class="card">
+    <h3>📰 金十要闻 <span class="dim">· 加密相关（每15分钟抓取·无噪音时静默）</span></h3>
+    <div class="stream scroll" style="max-height:250px"><div><span class="t">03:45</span>美国中央司令部：驱逐舰约翰·保罗·琼斯穿越阿拉伯海，以支援中东的军事行动。<br><span class="dim" style="font-size:11.5px">→ 中性</span></div><div><span class="t">03:29</span>伊朗代理石油部长：我们减少了9%到10%的汽油消费。不久的将来，汽油供需失衡将得到解决。<br><span class="dim" style="font-size:11.5px">→ 地缘波动•避险关注</span></div><div><span class="t">03:16</span>联合国秘书长古特雷斯表示，如果伊朗重新开放霍尔木兹海峡，而美国接受其铀浓缩的权利，伊朗与美国的冲突可以得到解决。<br><span class="dim" style="font-size:11.5px">→ 地缘波动•避险关注</span></div><div><span class="t">02:41</span>伊朗革命卫队：今天下午，五艘违规油轮在霍尔木兹海峡东部非正规航道进行船对船转运时发生爆炸。<br><span class="dim" style="font-size:11.5px">→ 地缘升级•避险↑•加密短线承压</span></div><div><span class="t">02:25</span>黎巴嫩总理：对军队和安全部队的袭击不是和平示威。<br><span class="dim" style="font-size:11.5px">→ 地缘升级•避险↑•加密短线承压</span></div><div><span class="t">02:22</span>伊朗植物保护组织负责人强调，应扩大伊朗和俄罗斯两国的农业合作、消除贸易壁垒，并加强通过里海港口进行商品交换的基础设施。<br><span class="dim" style="font-size:11.5px">→ 地缘波动•避险关注</span></div><div><span class="t">02:02</span>俄罗斯国防部：在包括莫斯科在内的多个地区摧毁了332架乌克兰无人机。<br><span class="dim" style="font-size:11.5px">→ 地缘升级•避险↑•加密短线承压</span></div><div><span class="t">01:53</span>【中国驻沙特使馆发布安全提醒】金十数据12月6日讯，当地时间12月5日晚，中国驻沙特大使馆发布安全提醒。鉴于地区紧张局势进一步升温，中国驻沙特使领馆再次提醒在沙中资机构和中国公民，<br><span class="dim" style="font-size:11.5px">→ 中性</span></div></div>
+  </div>
+
+  </div>
+
+<div>
+  <!-- 2026-10-17 用户要求：ICT 结构盯盘做成看板专栏（数据源 ict-watch/ict_watch.py）-->
+  <div class="card">
+    <h3>📐 ICT 结构盯盘专栏 <span class="dim">· ⏸ 已暂停 (2026-11-25) · 无提醒无下单</span></h3>
+    <div class="dim" style="font-size:12px;line-height:1.9">⏸ ICT 全项目已于 2026-11-25 暂停：结构盯盘／实盘同步／每日复盘／验证守卫／自检哨兵 5 条 cron 全部停跑；实盘账户 61458457 空仓、零余额、无挂单。<br>恢复方式：删掉 <b>ict-watch/PAUSED</b> 并启用上述 5 条 cron。</div>
+    <div class="dim" style="font-size:11.5px;margin-top:6px;display:none">口径：六道闸门（扫单→位移+严格FVG→收盘MSS→区间位置→回踩→RR≥1）｜计划必须几何有效（止损与目标在正确一侧、现价未越线）才挂出来，引擎原始 R:R 已被止损方向校验过滤｜美股只用美东 04:00–20:00 的K线（夜盘量能太薄会造假结构）｜ETH 用币安，SPCX/SNDK/BNB/HYPE 用 Gate 永续（与实盘成交场所同源，避免数据源与交易场所不一致）</div>
+  </div>
+    <!-- 2026-10-22 模拟盘下线：改为实盘卡片（账户 61458457，10x 逐仓） -->
+  <div class="card">
+    <h3>📈 ICT 实盘 <span class="dim">· ⏸ 已暂停 · 账户 61458457 · 空仓零余额</span></h3>
+    <div class="dim">已暂停 —— 不再下单、不再记账。暂停时实盘账户无持仓、无挂单。</div>
+    
+    <div style="margin-top:9px;display:none"><table>
+      <tr><th>品种</th><th>方向</th><th>入场</th><th>止损(条件单)</th><th>目标</th><th>张数</th><th>名义</th><th>风险</th><th>持仓</th><th>状态</th></tr>
+      
+    </table></div>
+    
+    <div style="margin-top:9px;display:none"><div class="dim" style="font-size:11.5px;margin-bottom:4px">📡 最近操作（开/平仓流水 · <b>北京时间</b> · 盈亏=已结算余额差，含双边手续费）</div>
+    <div class="stream scroll" style="max-height:170px"></div></div>
+    
+    
+    
+    
+  </div>
+
+<!-- 2026-10-11 用户：📋 波差核查快照 卡片已下看板（cron「模拟盘持续核查」仍在跑，只是不显示在面板上）-->
+  <div class="card">
+    <h3>📈 美股 Qullamaggie <span class="dim">· 突破/EP · 2026-12-04 收盘形态</span>
+      <span style="color:#d84a3a;font-size:11.5px">🔴 实时停更（12-05 08:55）</span></h3>
+    <div class="dim" style="font-size:11.5px;margin-bottom:6px">口径：富途OpenD 日线｜20日均额≥$30M｜ADR≥5%｜1/3/6月涨幅≥30%｜现价≥52周高75%｜账户 $100,000 单笔风险 1%｜单票上限 25%｜<b>只做多，不做空</b></div>
+    <div style="font-size:12.5px;margin-bottom:5px">大盘择时 QQQ：<b style="color:#f85149">NO-GO</b>
+      <span class="dim">MA10 650.3 / MA20 659.8 ｜ 10&lt;20 -&gt; 按规则不开新仓</span></div>
+    <table><tr><th>档位</th><th>代码</th><th>方向</th><th>策略</th><th>现价</th><th>触发</th><th>pivot</th><th>止损</th><th>2R减</th><th>3R</th><th>5R</th><th>股数</th><th>财报</th><th>Gate</th></tr>
+      <tr>
+      <td style="color:#3fb950;font-weight:600">①首选</td>
+      <td><b>ETON</b></td>
+      <td>做多</td>
+      <td>突破(已越线)</td>
+      <td><span class="dim">—</span>
+        <span class="dim" style="font-size:10.5px"></span></td>
+      <td><span class="dim">—</span> <span class="dim" style="font-size:10.5px">-3.70%</span></td>
+      <td>69.50</td>
+      <td class="r">64.77</td>
+      <td>79.16</td><td>83.96</td><td>93.55</td>
+      <td>208</td>
+      <td style="color:#8b949e">—</td>
+      <td style="color:#484f58">无</td></tr><tr>
+      <td style="color:#d29922;font-weight:600">②次选</td>
+      <td><b>TNGX</b></td>
+      <td>做多</td>
+      <td>突破(已越线)</td>
+      <td><span class="dim">—</span>
+        <span class="dim" style="font-size:10.5px"></span></td>
+      <td><span class="dim">—</span> <span class="dim" style="font-size:10.5px">-1.70%</span></td>
+      <td>27.40</td>
+      <td class="r">25.52</td>
+      <td>31.25</td><td>33.16</td><td>36.99</td>
+      <td>523</td>
+      <td style="color:#8b949e">—</td>
+      <td style="color:#484f58">无</td></tr><tr>
+      <td style="color:#d29922;font-weight:600">②次选</td>
+      <td><b>GCT</b></td>
+      <td>做多</td>
+      <td>突破(已越线)</td>
+      <td><span class="dim">—</span>
+        <span class="dim" style="font-size:10.5px"></span></td>
+      <td><span class="dim">—</span> <span class="dim" style="font-size:10.5px">-2.40%</span></td>
+      <td>70.00</td>
+      <td class="r">65.70</td>
+      <td>78.82</td><td>83.19</td><td>91.93</td>
+      <td>228</td>
+      <td style="color:#8b949e">—</td>
+      <td style="color:#484f58">无</td></tr><tr>
+      <td style="color:#58a6ff;font-weight:600">③备选</td>
+      <td><b>TGTX</b></td>
+      <td>做多</td>
+      <td>突破</td>
+      <td><span class="dim">—</span>
+        <span class="dim" style="font-size:10.5px"></span></td>
+      <td><span class="dim">—</span> <span class="dim" style="font-size:10.5px">1.70%</span></td>
+      <td>71.65</td>
+      <td class="r">67.80</td>
+      <td>79.57</td><td>83.49</td><td>91.33</td>
+      <td>254</td>
+      <td style="color:#8b949e">—</td>
+      <td style="color:#484f58">无</td></tr><tr>
+      <td style="color:#58a6ff;font-weight:600">③备选</td>
+      <td><b>FROG</b></td>
+      <td>做多</td>
+      <td>突破</td>
+      <td><span class="dim">—</span>
+        <span class="dim" style="font-size:10.5px"></span></td>
+      <td><span class="dim">—</span> <span class="dim" style="font-size:10.5px">2.10%</span></td>
+      <td>122.67</td>
+      <td class="r">113.87</td>
+      <td>140.63</td><td>149.55</td><td>167.38</td>
+      <td>112</td>
+      <td style="color:#8b949e">—</td>
+      <td style="color:#484f58">无</td></tr><tr>
+      <td style="color:#58a6ff;font-weight:600">③备选</td>
+      <td><b>ATEN</b></td>
+      <td>做多</td>
+      <td>突破</td>
+      <td><span class="dim">—</span>
+        <span class="dim" style="font-size:10.5px"></span></td>
+      <td><span class="dim">—</span> <span class="dim" style="font-size:10.5px">2.40%</span></td>
+      <td>36.06</td>
+      <td class="r">34.03</td>
+      <td>40.21</td><td>42.27</td><td>46.40</td>
+      <td>485</td>
+      <td style="color:#8b949e">—</td>
+      <td style="color:#484f58">无</td></tr><tr>
+      <td style="color:#58a6ff;font-weight:600">③备选</td>
+      <td><b>KOD</b></td>
+      <td>做多</td>
+      <td>突破</td>
+      <td><span class="dim">—</span>
+        <span class="dim" style="font-size:10.5px"></span></td>
+      <td><span class="dim">—</span> <span class="dim" style="font-size:10.5px">2.20%</span></td>
+      <td>121.65</td>
+      <td class="r">114.17</td>
+      <td>136.98</td><td>144.58</td><td>159.79</td>
+      <td>131</td>
+      <td style="color:#8b949e">—</td>
+      <td style="color:#484f58">无</td></tr><tr>
+      <td style="color:#58a6ff;font-weight:600">③备选</td>
+      <td><b>APPN</b></td>
+      <td>做多</td>
+      <td>突破</td>
+      <td><span class="dim">—</span>
+        <span class="dim" style="font-size:10.5px"></span></td>
+      <td><span class="dim">—</span> <span class="dim" style="font-size:10.5px">3.30%</span></td>
+      <td>57.90</td>
+      <td class="r">54.51</td>
+      <td>64.85</td><td>68.29</td><td>75.18</td>
+      <td>290</td>
+      <td style="color:#8b949e">—</td>
+      <td style="color:#484f58">无</td></tr><tr>
+      <td style="color:#8b949e;font-weight:600">观察</td>
+      <td><b>ULCC</b></td>
+      <td>做多</td>
+      <td>突破(条件不足)</td>
+      <td><span class="dim">—</span>
+        <span class="dim" style="font-size:10.5px"></span></td>
+      <td><span class="dim">—</span> <span class="dim" style="font-size:10.5px">2.20%</span></td>
+      <td>8.73</td>
+      <td class="r">8.22</td>
+      <td>9.78</td><td>10.31</td><td>11.35</td>
+      <td>1913</td>
+      <td style="color:#8b949e">—</td>
+      <td style="color:#484f58">无</td></tr><tr>
+      <td style="color:#8b949e;font-weight:600">观察</td>
+      <td><b>RBRK</b></td>
+      <td>做多</td>
+      <td>突破(条件不足)</td>
+      <td><span class="dim">—</span>
+        <span class="dim" style="font-size:10.5px"></span></td>
+      <td><span class="dim">—</span> <span class="dim" style="font-size:10.5px">0.80%</span></td>
+      <td>123.65</td>
+      <td class="r">115.37</td>
+      <td>140.58</td><td>148.99</td><td>165.80</td>
+      <td>118</td>
+      <td style="color:#8b949e">—</td>
+      <td style="color:#484f58">无</td></tr><tr>
+      <td style="color:#8b949e;font-weight:600">观察</td>
+      <td><b>HNGE</b></td>
+      <td>做多</td>
+      <td>突破(条件不足)</td>
+      <td><span class="dim">—</span>
+        <span class="dim" style="font-size:10.5px"></span></td>
+      <td><span class="dim">—</span> <span class="dim" style="font-size:10.5px">0.40%</span></td>
+      <td>119.19</td>
+      <td class="r">112.97</td>
+      <td>131.98</td><td>138.31</td><td>150.98</td>
+      <td>157</td>
+      <td style="color:#8b949e">—</td>
+      <td style="color:#484f58">无</td></tr><tr>
+      <td style="color:#8b949e;font-weight:600">观察</td>
+      <td><b>DUOL</b></td>
+      <td>做多</td>
+      <td>突破(条件不足)</td>
+      <td><span class="dim">—</span>
+        <span class="dim" style="font-size:10.5px"></span></td>
+      <td><span class="dim">—</span> <span class="dim" style="font-size:10.5px">0.90%</span></td>
+      <td>162.81</td>
+      <td class="r">153.19</td>
+      <td>182.54</td><td>192.32</td><td>211.88</td>
+      <td>102</td>
+      <td style="color:#8b949e">—</td>
+      <td style="color:#484f58">无</td></tr><tr>
+      <td style="color:#8b949e;font-weight:600">观察</td>
+      <td><b>EWTX</b></td>
+      <td>做多</td>
+      <td>突破(条件不足)</td>
+      <td><span class="dim">—</span>
+        <span class="dim" style="font-size:10.5px"></span></td>
+      <td><span class="dim">—</span> <span class="dim" style="font-size:10.5px">3.20%</span></td>
+      <td>49.91</td>
+      <td class="r">46.78</td>
+      <td>56.33</td><td>59.51</td><td>65.88</td>
+      <td>314</td>
+      <td style="color:#8b949e">—</td>
+      <td style="color:#484f58">无</td></tr><tr>
+      <td style="color:#8b949e;font-weight:600">观察</td>
+      <td><b>COMP</b></td>
+      <td>做多</td>
+      <td>突破(条件不足)</td>
+      <td><span class="dim">—</span>
+        <span class="dim" style="font-size:10.5px"></span></td>
+      <td><span class="dim">—</span> <span class="dim" style="font-size:10.5px">2.90%</span></td>
+      <td>11.37</td>
+      <td class="r">10.75</td>
+      <td>12.64</td><td>13.27</td><td>14.54</td>
+      <td>1585</td>
+      <td style="color:#8b949e">—</td>
+      <td style="color:#484f58">无</td></tr><tr>
+      <td style="color:#d29922;font-weight:600">②次选</td>
+      <td><b>AMC</b></td>
+      <td>做多</td>
+      <td>突破(已越线)</td>
+      <td><span class="dim">—</span>
+        <span class="dim" style="font-size:10.5px"></span></td>
+      <td><span class="dim">—</span> <span class="dim" style="font-size:10.5px">-0.60%</span></td>
+      <td>3.27</td>
+      <td class="r">3.05</td>
+      <td>3.72</td><td>3.94</td><td>4.39</td>
+      <td>4487</td>
+      <td style="color:#8b949e">—</td>
+      <td style="color:#484f58">无</td></tr><tr>
+      <td style="color:#58a6ff;font-weight:600">③备选</td>
+      <td><b>GH</b></td>
+      <td>做多</td>
+      <td>突破</td>
+      <td><span class="dim">—</span>
+        <span class="dim" style="font-size:10.5px"></span></td>
+      <td><span class="dim">—</span> <span class="dim" style="font-size:10.5px">5.50%</span></td>
+      <td>173.44</td>
+      <td class="r">163.91</td>
+      <td>193.00</td><td>202.69</td><td>222.09</td>
+      <td>103</td>
+      <td style="color:#8b949e">—</td>
+      <td style="color:#484f58">无</td></tr><tr>
+      <td style="color:#8b949e;font-weight:600">观察</td>
+      <td><b>ORKA</b></td>
+      <td>做多</td>
+      <td>突破(条件不足)</td>
+      <td><span class="dim">—</span>
+        <span class="dim" style="font-size:10.5px"></span></td>
+      <td><span class="dim">—</span> <span class="dim" style="font-size:10.5px">6.50%</span></td>
+      <td>111.88</td>
+      <td class="r">105.74</td>
+      <td>124.48</td><td>130.73</td><td>143.22</td>
+      <td>160</td>
+      <td style="color:#8b949e">—</td>
+      <td style="color:#484f58">无</td></tr><tr>
+      <td style="color:#8b949e;font-weight:600">观察</td>
+      <td><b>SYRE</b></td>
+      <td>做多</td>
+      <td>突破(条件不足)</td>
+      <td><span class="dim">—</span>
+        <span class="dim" style="font-size:10.5px"></span></td>
+      <td><span class="dim">—</span> <span class="dim" style="font-size:10.5px">5.40%</span></td>
+      <td>108.99</td>
+      <td class="r">102.96</td>
+      <td>121.38</td><td>127.52</td><td>139.80</td>
+      <td>162</td>
+      <td style="color:#8b949e">—</td>
+      <td style="color:#484f58">无</td></tr><tr>
+      <td style="color:#8b949e;font-weight:600">观察</td>
+      <td><b>TRAX</b></td>
+      <td>做多</td>
+      <td>突破(条件不足)</td>
+      <td><span class="dim">—</span>
+        <span class="dim" style="font-size:10.5px"></span></td>
+      <td><span class="dim">—</span> <span class="dim" style="font-size:10.5px">7.20%</span></td>
+      <td>53.50</td>
+      <td class="r">49.83</td>
+      <td>61.00</td><td>64.72</td><td>72.16</td>
+      <td>268</td>
+      <td style="color:#8b949e">—</td>
+      <td style="color:#484f58">无</td></tr><tr>
+      <td style="color:#8b949e;font-weight:600">观察</td>
+      <td><b>SEZL</b></td>
+      <td>做多</td>
+      <td>突破(条件不足)</td>
+      <td><span class="dim">—</span>
+        <span class="dim" style="font-size:10.5px"></span></td>
+      <td><span class="dim">—</span> <span class="dim" style="font-size:10.5px">6.70%</span></td>
+      <td>161.00</td>
+      <td class="r">150.33</td>
+      <td>182.82</td><td>193.64</td><td>215.30</td>
+      <td>92</td>
+      <td style="color:#8b949e">—</td>
+      <td style="color:#484f58">无</td></tr><tr>
+      <td style="color:#8b949e;font-weight:600">观察</td>
+      <td><b>U</b></td>
+      <td>做多</td>
+      <td>突破(条件不足)</td>
+      <td><span class="dim">—</span>
+        <span class="dim" style="font-size:10.5px"></span></td>
+      <td><span class="dim">—</span> <span class="dim" style="font-size:10.5px">7.90%</span></td>
+      <td>53.96</td>
+      <td class="r">50.93</td>
+      <td>60.19</td><td>63.28</td><td>69.45</td>
+      <td>324</td>
+      <td style="color:#8b949e">—</td>
+      <td style="color:#484f58">无</td></tr></table>
+    <div style="margin-top:6px"><b>①首选 ETON</b> 做多·突破(已越线)
+      ｜ADR 6.9% ｜均额 $50M ｜基座15日 2.5xADR ｜距pivot -3.7% ｜前段+161%
+      <br><span class="dim">触发 69.50 越过即买（开盘后越过，不追盘前）｜止损 64.77 = 6.89% ≈1xADR
+      ｜第3-5天卖1/3≈79.16 并把止损移到成本｜剩余跟10MA(收盘跌破全清)｜10万@1%→208股</span></div><div style="margin-top:6px"><b>②次选 TNGX</b> 做多·突破(已越线)
+      ｜ADR 7% ｜均额 $71M ｜基座10日 3.8xADR ｜距pivot -1.7% ｜前段+41%
+      <br><span class="dim">触发 27.40 越过即买（开盘后越过，不追盘前）｜止损 25.52 = 6.97% ≈1xADR
+      ｜第3-5天卖1/3≈31.25 并把止损移到成本｜剩余跟10MA(收盘跌破全清)｜10万@1%→523股</span></div><div style="margin-top:6px"><b>②次选 GCT</b> 做多·突破(已越线)
+      ｜ADR 6.2% ｜均额 $43M ｜基座14日 4.1xADR ｜距pivot -2.4% ｜前段+125%
+      <br><span class="dim">触发 70.00 越过即买（开盘后越过，不追盘前）｜止损 65.70 = 6.24% ≈1xADR
+      ｜第3-5天卖1/3≈78.82 并把止损移到成本｜剩余跟10MA(收盘跌破全清)｜10万@1%→228股</span></div><div style="margin-top:6px"><b>②次选 AMC</b> 做多·突破(已越线)
+      ｜ADR 6.8% ｜均额 $65M ｜基座10日 4.4xADR ｜距pivot -0.6% ｜前段+124%
+      <br><span class="dim">触发 3.27 越过即买（开盘后越过，不追盘前）｜止损 3.05 = 6.81% ≈1xADR
+      ｜第3-5天卖1/3≈3.72 并把止损移到成本｜剩余跟10MA(收盘跌破全清)｜10万@1%→4487股</span></div>
+    <div class="dim" style="font-size:11.5px;margin-top:8px">EP 跳空：</div><div class="dim">今日无 EP 跳空信号</div>
+    <div style="font-size:12.5px;font-weight:600;margin:10px 0 4px;padding-bottom:3px;border-bottom:1px solid #30363d">
+        🪙 Gate 可执行清单 <span class="dim" style="font-weight:400;font-size:11px">· 现货代币 · 需手动下单 · 🔴 7小时前</span></div>
+        <table style="font-size:11.5px"><tr><th>代币</th><th>数量</th><th>占用</th><th>止损</th><th>风险</th><th>深度</th></tr><tr>
+        <td><b>ACNX</b> <span class="dim">ACN</span></td>
+        <td>94.757</td><td>$25,000</td>
+        <td class="r">253.72</td>
+        <td>$958 <span class="dim">(25%仓)</span></td>
+        <td style="color:#d29922">薄·减量</td></tr><tr>
+        <td><b>PGX</b> <span class="dim">PG</span></td>
+        <td>141.25</td><td>$25,000</td>
+        <td class="r">174.34</td>
+        <td>$374 <span class="dim">(25%仓)</span></td>
+        <td style="color:#d29922">薄·减量</td></tr><tr>
+        <td><b>LLYX</b> <span class="dim">LLY</span></td>
+        <td>17.527</td><td>$24,999</td>
+        <td class="r">1387.36</td>
+        <td>$682 <span class="dim">(25%仓)</span></td>
+        <td style="color:#d29922">薄·减量</td></tr><tr>
+        <td><b>DHRX</b> <span class="dim">DHR</span></td>
+        <td>108.984</td><td>$25,000</td>
+        <td class="r">223.97</td>
+        <td>$590 <span class="dim">(25%仓)</span></td>
+        <td style="color:#d29922">薄·减量</td></tr></table>
+        <div class="dim" style="font-size:11px;margin-top:3px">合计 $99,998｜挂单前用 Gate 实时价重算｜盘中实测 21:37（870小时前）：
+            深度够 <b style="color:#d29922">0 只</b>，可执行 $0</div>
+    <div style="font-size:12.5px;font-weight:600;margin:12px 0 4px;padding-bottom:3px;border-bottom:1px solid #30363d">
+        🧪 模拟盘（纸面·自动） <span class="dim" style="font-weight:400;font-size:11px">· 起始 $10,000 · 23小时前复盘</span></div>
+        <div class="stat" style="margin-top:0">
+          <div>权益 <b>$10,000</b></div>
+          <div>累计 <b style="color:#3fb950">+0%</b></div>
+          <div>交易 <b>0</b> 笔</div>
+          <div>胜率 <b>0%</b> · 均 <b>+0R</b></div>
+        </div>
+        <div class="dim" style="font-size:11.5px;margin-top:5px">空仓</div>
+        
+        <div class="dim" style="font-size:11px;margin-top:4px">✅ 体检通过</div>
+    <div class="dim" style="font-size:11.5px;margin-top:4px">⚠️ 形态=12-05 20:46｜实时=12-05 08:55｜止损用入场当日最低重算；无固定止盈，靠均线跟踪</div>
+    <div style="font-size:12.5px;font-weight:600;margin:12px 0 4px;padding-bottom:3px;border-bottom:1px solid #30363d">
+        📊 横截面选股 Top5 · 持20日 <span class="dim" style="font-weight:400;font-size:11px">· 动量系（另一套策略，与突破互不干扰）· 2026-12-04·23小时前</span></div>
+        <div class="dim" style="font-size:11px;margin-bottom:4px">分 = z(mom_6m)×0.5 + z(离52周低)×0.3 + z(距52周高)×0.2 ｜ 槽位制精确回测 4 年（次日开盘·单边5bp）：年化 <b class="g">+57.2%</b> / 回撤 <b class="r">43.9%</b></div>
+        <table style="font-size:11px;margin-bottom:4px"><tr><th>对比基准</th><th>年化</th><th>回撤</th><th>Calmar</th><th>策略alpha</th></tr>
+          <tr><td>首日全池买入持有</td><td>+15.0%</td><td>21.7%</td><td>0.69</td><td class="g">+42.2</td></tr>
+          <tr><td>全池每20日再平衡</td><td>+15.1%</td><td>20.0%</td><td>0.76</td><td class="g">+42.1</td></tr>
+          <tr><td><b>QQQ 买入持有</b></td><td><b>+29.0%</b></td><td><b>22.8%</b></td><td><b>1.27</b></td><td class="g">+28.2</td></tr>
+          <tr><td><b>本策略</b></td><td><b>+57.2%</b></td><td class="r"><b>43.9%</b></td><td><b>1.30</b></td><td>—</td></tr></table>
+        <div class="dim" style="font-size:10.5px;margin-bottom:4px;color:#d29922">⚠️ 关键：Calmar 1.30 vs QQQ 1.27 —— <b>风险调整后几乎没优势</b>，高收益主要来自承担了 2 倍回撤。且 6 组参数挑了最好的一组（选择偏差）、池子只含今天还活着的 821 只、未计税与真实滑点。别把 57% 当预期收益。</div>
+        <table style="font-size:11.5px"><tr><th>#</th><th>代码</th><th>现价</th><th>距52高</th><th>离52低</th><th>6月涨</th><th>ADR</th></tr><tr>
+        <td class="dim">1</td><td><b>ETON</b></td>
+        <td>72.27</td>
+        <td class="dim">0.5%</td>
+        <td class="g">+406%</td>
+        <td class="g">+148%</td>
+        <td class="dim">6.9%</td></tr><tr>
+        <td class="dim">2</td><td><b>AMPL</b></td>
+        <td>19.55</td>
+        <td class="dim">2.1%</td>
+        <td class="g">+255%</td>
+        <td class="g">+155%</td>
+        <td class="dim">5.1%</td></tr><tr>
+        <td class="dim">3</td><td><b>CDNA</b></td>
+        <td>83.65</td>
+        <td class="dim">7.9%</td>
+        <td class="g">+438%</td>
+        <td class="g">+276%</td>
+        <td class="dim">5.6%</td></tr><tr>
+        <td class="dim">4</td><td><b>ABCL</b></td>
+        <td>12.44</td>
+        <td class="dim">17.1%</td>
+        <td class="g">+353%</td>
+        <td class="g">+121%</td>
+        <td class="dim">6.3%</td></tr><tr>
+        <td class="dim">5</td><td><b>AMLX</b></td>
+        <td>32.92</td>
+        <td class="dim">20%</td>
+        <td class="g">+204%</td>
+        <td class="g">+147%</td>
+        <td class="dim">5.9%</td></tr></table>
+        <div class="dim" style="font-size:11px;margin-top:3px">每只等权 20%（5 槽）、持 20 个交易日轮换；这是<b>横截面动量</b>，不是突破形态。回测含 5bp/边费用，未计融资与税。</div>
+    <div style="font-size:12.5px;font-weight:600;margin:14px 0 4px;padding-bottom:3px;border-bottom:1px solid #30363d">
+        🧪 横截面模拟盘 <span class="dim" style="font-weight:400;font-size:11px">· 纸面 5,000U · 5槽/持20日 · 12-05 05:25</span></div>
+        <div class="stat" style="margin-top:0">
+          <div>权益 <b>$4,872.85</b></div>
+          <div>累计 <b class="r">-2.54%</b></div>
+          <div>现金 <b>$0</b></div>
+          <div>持仓 <b>5/5</b></div>
+        </div>
+        <table style="font-size:11.5px;margin-top:6px"><tr><th>代码</th><th>股数</th><th>入场</th><th>现价</th><th>浮动</th><th>建仓日</th></tr><tr><td><b>CBRL</b></td><td>12.19</td>
+          <td>72.60</td><td>75.64</td>
+          <td class="g">+4.19%</td>
+          <td class="dim">11-23</td></tr><tr><td><b>CDNA</b></td><td>11.81</td>
+          <td>74.95</td><td>83.65</td>
+          <td class="g">+11.61%</td>
+          <td class="dim">11-23</td></tr><tr><td><b>BRZE</b></td><td>19.06</td>
+          <td>46.45</td><td>46.66</td>
+          <td class="g">+0.44%</td>
+          <td class="dim">11-23</td></tr><tr><td><b>AMPL</b></td><td>53.11</td>
+          <td>16.67</td><td>19.55</td>
+          <td class="g">+17.28%</td>
+          <td class="dim">11-23</td></tr><tr><td><b>ETON</b></td><td>14.32</td>
+          <td>61.84</td><td>72.27</td>
+          <td class="g">+16.87%</td>
+          <td class="dim">11-23</td></tr></table>
+        <div class="dim" style="font-size:11px;margin-top:4px">已平 <b>5</b> 笔｜胜率 <b>20%</b>｜均 <b class="r">-11.33%</b>｜最好 +8.8% / 最差 -26.3%</div>
+        <div class="dim" style="font-size:11px">下一交易日待建仓（12-04 收盘算出）：<b>ETON AMPL CDNA ABCL AMLX</b></div>
+  </div>
+
+  <div class="card">
+    <h3>🔍 QQQ 日内读盘 <span class="dim">· 富图真实纳斯达克 · 下单只能走 Gate · 交易日 2026-12-04 · 更新 2026-12-04 16:00:18 EST</span> <span style="color:#8b949e;font-size:11.5px">⚪ 盘后 · 非实时</span></h3>
+    <div class="stat" style="margin-top:0">
+      <div>富图现价 <b>654.41</b></div>
+      <div>Gate 报价 <b>655.04</b></div>
+      <div>溢价 <b style="color:#d29922">+0.63 (0.10%)</b></div>
+      <div>Delta <span class="dim" style="font-weight:400">自15:15</span> <b class="g">+845289</b> <span class="dim">21.6%</span></div>
+      <div>日内低 <b>610.59</b> <span class="dim">15:06</span></div>
+      <div>日内高 <b>691.95</b> <span class="dim">13:30</span></div>
+      <div>方向 <b class="dim">↔交替（昨↑今↓，无方向）</b> <span class="dim" style="font-size:10.5px">2026-12-02→2026-12-04</span></div>
+    </div>
+    <div style="margin-top:8px"><table><tr><th>日期</th><th>VAL</th><th>POC</th><th>VAH</th><th>迁移</th></tr><tr><td>12-01</td><td>666.02</td><td><b>670.34</b></td><td>671.01</td><td></td></tr><tr><td>12-02</td><td>665.68</td><td><b>668.15</b></td><td>669.10</td><td><span style="color:#f85149">↓</span></td></tr><tr><td>12-03</td><td>669.44</td><td><b>671.15</b></td><td>674.67</td><td><span style="color:#3fb950">↑</span></td></tr><tr><td>12-04</td><td>653.84</td><td><b>654.72</b></td><td>657.98</td><td><span style="color:#f85149">↓</span></td></tr></table></div>
+    <div class="dim" style="font-size:11.5px;margin-top:6px">① 价值区「连续2日」上移→只找回调多；「连续2日」下移→只找反弹空；交替或重叠→今天不做方向（单日上移不算趋势）。价值区不是支撑位，跌破是「共识变了」。</div>
+    <div style="margin-top:7px;font-size:12px">② 斐波（两条腿各算一套，70.5%~88.6%）：
+      <div class="dim" style="margin-top:2px">做多(回撤)：今日无可用腿</div><div style="margin-top:2px"><b>做空(反弹)</b> 663.90（09:35）→ 652.06（15:30）｜
+          观察区 <b>660.41~662.55</b> <span class="g">✓前日VA之外</span>
+          <span class="dim">｜0.382 656.58 / 0.5 657.98 / 0.618 659.38 / 0.786 661.37</span></div></div>
+    <div style="margin-top:7px;font-size:12px">③ 订单流（富图逐笔 · 收盘后残留逐笔 · 62845笔）：
+      主动买 <b class="g">2380825</b> / 主动卖 <b class="r">1535536</b> / 未分类 <span class="dim">2564570</span></div>
+    <div class="dim" style="font-size:11.5px;margin-top:3px">吸收（6 分钟滚动窗口，只列卖压最大的两段 + 买压最大的一段）：15:34 净卖 50,748 手/价Δ 1.12/窗低 652.43 ｜ 15:35 净卖 40,952 手/价Δ 1.17/窗低 652.74 ｜ 15:58 净买 361,787 手/价Δ 0.27/窗低 654.70</div>
+    <div style="font-size:11.5px;margin-top:6px;padding:6px 9px;border-left:3px solid #8b949e;background:rgba(139,148,158,.05)">
+          <b>做多 · 原文</b> · <b class="r">未满足 0/4 条</b><div style="margin-top:3px"><b class="r">❌</b> <b>①方向</b> <span class="dim">2026-12-02→2026-12-04 价值区↔交替（昨↑今↓，无方向）；交替/重叠 → 不构成“逐步上移”，原文无对应预案</span></div><div style="margin-top:3px"><b class="dim">◻</b> <b>②GEX</b> <span class="dim">本卡未取（原文：只作波动环境的预期，不直接作为判断涨跌方向的依据）</span></div><div style="margin-top:3px"><b class="r">❌</b> <b>③回撤区</b> <span class="dim">今日没有可用的上涨段（低点在前、高点在后）</span></div><div style="margin-top:3px"><b class="r">❌</b> <b>④吸收</b> <span class="dim">15:30 6分钟窗口 净买 141,217 手 / 价格+1.26 点 / 窗低 652.05；15:31 6分钟窗口 净买 136,035 手 / 价格+0.48 点 / 窗低 652.05　→ 这一段是净买，没有出现“大主动卖”的情形</span></div><div style="margin-top:3px"><b class="r">❌</b> <b>⑤二次失败</b> <span class="dim">L1=610.59（15:06）→ 之后最低 652.06（未破）；现价 654.41 vs 前3根最高 655.77（未推过）</span></div>
+          <div class="dim" style="margin-top:4px">失败点 610.59 ｜ 止损 610.59 ｜ 价格还没进观察区 → 止损/目标要等失败点形成后才存在，现在不算</div>
+        </div><div style="font-size:11.5px;margin-top:6px;padding:6px 9px;border-left:3px solid #d29922;background:rgba(139,148,158,.05)">
+          <b>做空 · 镜像(原文无做空条件)</b> · <b class="r">未满足 0/4 条</b><div style="margin-top:3px"><b class="r">❌</b> <b>①方向</b> <span class="dim">2026-12-02→2026-12-04 价值区↔交替（昨↑今↓，无方向）；交替/重叠 → 不构成“逐步下移”</span></div><div style="margin-top:3px"><b class="dim">◻</b> <b>②GEX</b> <span class="dim">本卡未取（原文明确说 GEX 不作方向依据，正负只影响波动放大/缓和）</span></div><div style="margin-top:3px"><b class="r">❌</b> <b>③反弹区</b> <span class="dim">663.90（09:35）→ 652.06（15:30），70.5%~88.6% = 660.41~662.55；在前日价值区 669.44~674.67 之外；现价 654.41 不在区内</span></div><div style="margin-top:3px"><b class="r">❌</b> <b>④吸收</b> <span class="dim">15:59 6分钟窗口 净买 312,263 手 / 价格+0.11 点 / 窗高 672.18；16:00 6分钟窗口 净买 311,291 手 / 价格-0.78 点 / 窗高 672.18　→ 净买且价格还在涨，上方没压住</span></div><div style="margin-top:3px"><b class="r">❌</b> <b>⑤二次失败</b> <span class="dim">H1=691.95（13:30）→ 之后最高 655.77（未破）；现价 654.41 vs 前3根最低 653.48（未跌破）</span></div>
+          <div class="dim" style="margin-top:4px">观察区 660.41~662.55 ｜ 失败点 691.95 ｜ 止损 691.95 ｜ 价格还没进观察区 → 止损/目标要等失败点形成后才存在，现在不算</div>
+        </div>
+    <details style="margin-top:6px"><summary class="dim" style="font-size:11.5px;cursor:pointer">原文做多条件全文（Creamer）+ 做空镜像（原文无，我按对称推的）</summary>
+      <div style="font-size:11.5px;margin-top:4px;line-height:1.65">
+        <div class="dim" style="margin-bottom:3px">—— 原文（只讲做多，逐字意译，无任何倍率/百分比阈值）——</div>
+        <div><b>①方向</b> <span class="dim">价值区逐步上移 → 只找回调后的买入机会</span></div><div><b>②GEX</b> <span class="dim">只评估跟风盘：负 GEX 放大波动、正 GEX 缓和；明确不作涨跌方向依据</span></div><div><b>③观察区</b> <span class="dim">用斐波从前一段“上涨”的低点拉到高点，观察 70.5%~88.6% 回撤；该区间必须落在前期价值区之外，避开成交密集区</span></div><div><b>④吸收</b> <span class="dim">低位出现大量主动卖单成交，但价格并未继续明显下探 → 卖单被下方买盘承接</span></div><div><b>⑤确认</b> <span class="dim">等卖方再次下压：第二次未跌破前低，且买方开始主动推高 → 买入；不强求最低点</span></div><div><b>⑥止损</b> <span class="dim">放在卖方第二次失败区域的下方</span></div><div><b>⑦持仓</b> <span class="dim">能否顺利回到原价值区；买方积极成交却推不破 → 提前退出或止损移保本；否则持有并沿途上移止损</span></div><div><b>⑧目标</b> <span class="dim">按风险单位 R 取 1.5~2 倍，不为高倍数省略确认步骤</span></div><div><b>⑨停手</b> <span class="dim">开盘交易时限；连续两笔亏损后暂停；复盘只看破例的那一次冲动</span></div>
+        <div class="dim" style="margin:6px 0 3px">—— 做空镜像（原文一个字都没写，纯对称推导，仅供参考）——</div>
+        <div><b>①方向</b> <span class="dim">价值区逐步下移 → 只找反弹后的卖出机会（镜像）</span></div><div><b>③观察区</b> <span class="dim">下跌段从高点拉到低点，观察 70.5%~88.6% 反弹；同样必须落在前期价值区之外</span></div><div><b>④吸收</b> <span class="dim">高位出现大量主动买单成交，但价格并未继续上冲 → 买单被上方卖压吞掉</span></div><div><b>⑤确认</b> <span class="dim">等买方再次上攻：第二次未突破前高，且卖方开始主动压低 → 卖出</span></div><div><b>⑥止损</b> <span class="dim">放在买方第二次失败区域的上方</span></div>
+      </div></details>
+    <div class="dim" style="font-size:11.5px;margin-top:5px">口径：价位与 delta 全部来自富图真实 QQQ（含 59% NEUTRAL 不参与 delta）；Gate 只作成交场所，报价含上方溢价，挂单前用 Gate 实时价重算。只提醒不下单。</div>
+  </div>
+
+
+
+
+
+</div>
+</div>
+
+<div class="foot">🐉 聚合看板 · 数据仅供研究，盈亏自负</div>
+</body></html>
